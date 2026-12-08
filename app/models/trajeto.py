@@ -18,4 +18,4 @@ class Trajeto(db.Model):
   # relacionamento N pontos de trajeto para 1 trajeto
   # cada trajeto pode ter vários pontos associados
   # ao ser cadastrado um novo ponto de trajeto nesse campo, ele se comunica com a coluna estrangeira da tabela trajeto
-  pontos: Mapped[list['PontoTrajeto']] = relationship()
+  pontos: Mapped[list['PontoTrajeto']] = relationship(back_populates='trajeto')

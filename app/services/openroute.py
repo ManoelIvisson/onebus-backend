@@ -3,7 +3,7 @@ import os
 
 def get_route(coordinates):
     API_KEY = os.getenv("ORS_API_KEY")
-    url = "https://api.openrouteservice.org/v2/directions/driving-car"
+    url = "https://api.heigit.org/openrouteservice/v2/directions/driving-car"
 
     headers = {
         "Authorization": API_KEY,
@@ -13,7 +13,6 @@ def get_route(coordinates):
     body = {
         "coordinates": coordinates
     }
-    print(API_KEY)
 
     response = requests.post(url, json=body, headers=headers)
 

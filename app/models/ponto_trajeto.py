@@ -16,7 +16,10 @@ class PontoTrajeto(db.Model):
   longitude: Mapped[str] = mapped_column(String)
   e_origem: Mapped[bool] = mapped_column(default=False)
   e_destino: Mapped[bool] = mapped_column(default=False)
-  criado_em: Mapped[datetime] = mapped_column()
+  criado_em: Mapped[datetime] = mapped_column(
+    default=datetime.now,
+    nullable=False
+  )
   
   # coluna de chave estrangeira
   trajeto_id: Mapped[int] = mapped_column(ForeignKey('trajeto.id'), nullable=True)
