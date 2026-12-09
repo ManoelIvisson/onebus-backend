@@ -30,6 +30,8 @@ class Veiculo(db.Model):
       .filter_by(mac=self.mac_embarcado) \
       .order_by(CoordenadaViagem.criado_em.desc()) \
       .first()
+
+    print(f"Coordenada encontrada: {coord}")
       
     if not coord:
       return None
