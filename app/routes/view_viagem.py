@@ -85,6 +85,68 @@ def get_viagem(id):
       "data": viagem.to_dict(incluir_coordenadas=True),
       "status": "success"
     }), 200
+
+@viagem_bp.route('/trajeto/<int:trajeto_id>', methods=['GET'])
+def get_viagens_por_trajeto(trajeto_id):
+  """
+  Retorna todas as viagens realizadas em um trajeto específico.
+  """
+  try:
+    trajeto = Trajeto.query.get(trajeto_id)
+    if not trajeto:
+      return jsonify({
+        'status': 'error',
+        'message': 'Trajeto não encontrado.'
+      }), 404
+
+    viagens = (
+      Viagem.query
+      .filter_by(trajeto_id=trajeto_id)
+      .order_by(Viagem.data.desc(), Viagem.horario_inicio.desc())
+      .all()
+    )
+
+    resposta = []
+    for v in viagens:
+      # Monta a descrição do veículo e motorista vinculado (se houver)
+      if v.veiculo:
+        veiculo_label = f"{v.veiculo.modelo} - Placa {v.veiculo.placa}"
+        motorista_label = (
+          v.veiculo.motoristas[0].nome_completo
+          if getattr(v.veiculo, 'motoristas', None) and len(v.veiculo.motoristas) > 0
+          else "Não atribuído"
+        )
+      else:
+        veiculo_label = "Veículo não identificado"
+        motorista_label = "Não atribuído"
+
+      # Ordena as coordenadas pelo timestamp para desenhar a linha na ordem certa
+      coords_ordenadas = sorted(v.coordenadas, key=lambda c: c.criado_em)
+
+      resposta.append({
+        "id": v.id,
+        "trajeto_id": v.trajeto_id,
+        "data": v.data.strftime("%d/%m/%Y") if v.data else "--/--/----",
+        "horario_inicio": v.horario_inicio.strftime("%H:%M") if v.horario_inicio else "--:--",
+        "horario_final": v.horario_final.strftime("%H:%M") if v.horario_final else "Em andamento",
+        "status": v.status,
+        "atrasou": v.atrasou,
+        "desviou": v.desviou,
+        "veiculo": veiculo_label,
+        "motorista": motorista_label,
+        "coordenadas": [c.to_dict() for c in coords_ordenadas]
+      })
+
+    return jsonify({
+      "status": "success",
+      "data": resposta
+    }), 200
+
+  except Exception as e:
+    return jsonify({
+      'status': 'error',
+      'message': str(e)
+    }), 500
   
 @viagem_bp.route('/get/coord/<int:id>', methods=['GET'])
 def get_viagem_com_coordenadas(id):
