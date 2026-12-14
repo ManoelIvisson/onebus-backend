@@ -3,9 +3,11 @@ from typing import TYPE_CHECKING
 import datetime
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String
+from models.trajeto_veiculo import trajeto_veiculo
 
 if TYPE_CHECKING:
   from models.ponto_trajeto import PontoTrajeto
+  from models.trajeto import Trajeto
 
 class Trajeto(db.Model):
   __tablename__ = 'trajeto'
@@ -14,8 +16,15 @@ class Trajeto(db.Model):
   nome: Mapped[str] = mapped_column(String(50))
   horario_inicio: Mapped[datetime.time] = mapped_column()
   horario_final: Mapped[datetime.time] = mapped_column()
+  dias_semana: Mapped[str] = mapped_column(String(20), default="0,1,2,3,4")
 
-  # relacionamento N pontos de trajeto para 1 trajeto
-  # cada trajeto pode ter vários pontos associados
-  # ao ser cadastrado um novo ponto de trajeto nesse campo, ele se comunica com a coluna estrangeira da tabela trajeto
+  viagens: Mapped[list['Viagem']] = relationship(
+    back_populates='trajeto'
+  )
+
   pontos: Mapped[list['PontoTrajeto']] = relationship(back_populates='trajeto')
+
+  veiculos: Mapped[list['Veiculo']] = relationship(
+    secondary=trajeto_veiculo,
+    back_populates='trajetos'
+  )

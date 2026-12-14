@@ -1,5 +1,6 @@
 from models.coordenada_viagem import CoordenadaViagem
 from models.motorista_veiculo import motorista_veiculo
+from models.trajeto_veiculo import trajeto_veiculo
 from config import db
 from typing import TYPE_CHECKING, Optional
 from sqlalchemy.orm import mapped_column, Mapped, relationship
@@ -8,6 +9,7 @@ from sqlalchemy import ForeignKey, Integer, String
 if TYPE_CHECKING:
   from models.motorista import Motorista
   from models.viagem import Viagem
+  from models.trajeto import Trajeto
 
 class Veiculo(db.Model):
   __tablename__ = 'veiculo'
@@ -23,7 +25,14 @@ class Veiculo(db.Model):
     secondary=motorista_veiculo, back_populates="veiculos"
   )
 
-  viagem: Mapped[list['Viagem']] = relationship()
+  viagens: Mapped[list['Viagem']] = relationship(
+    back_populates='veiculo'
+  )
+
+  trajetos: Mapped[list['Trajeto']] = relationship(
+    secondary=trajeto_veiculo, 
+    back_populates='veiculos'
+  )
   
   def get_coordenada_atual(self):
     coord = CoordenadaViagem.query \

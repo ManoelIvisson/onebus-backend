@@ -4,6 +4,7 @@ from datetime import datetime
 from flask import Blueprint, request, jsonify, render_template
 from models.viagem import Viagem
 from models.veiculo import Veiculo
+from models.trajeto import Trajeto
 
 viagem_bp = Blueprint('view_viagem', __name__)
 
@@ -17,18 +18,30 @@ def cerate_viagem():
 
   horario_inicio = data.get("horario_inicio")
   veiculo_id = data.get("veiculo_id")
+  trajeto_id = data.get("trajeto_id")
 
   inicio = datetime.strptime(horario_inicio, "%H:%M").time()
 
   try:
     viagem = Viagem(
       horario_inicio = inicio,
-      veiculo_id = veiculo_id
+      veiculo_id = veiculo_id,
+      trajeto_id = trajeto_id
     )
 
     if veiculo_id:
       try:
         Veiculo.query.filter_by(id=veiculo_id).first()
+      
+      except Exception as e:
+        return jsonify({
+          'status':'error',
+          'message':f'{str(e)}'
+        }), 500
+
+    if veiculo_id:
+      try:
+        Trajeto.query.filter_by(id=trajeto_id).first()
       
       except Exception as e:
         return jsonify({

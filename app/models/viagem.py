@@ -14,14 +14,26 @@ class Viagem(db.Model):
   id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
   horario_inicio: Mapped[datetime.time] = mapped_column()
   horario_final: Mapped[datetime.time] = mapped_column(nullable=True)
+  data: Mapped[datetime.date] = mapped_column(default=datetime.date.today)
   atrasou: Mapped[bool] = mapped_column(default=False)
   desviou: Mapped[bool] = mapped_column(default=False)
   status: Mapped[str] = mapped_column(String(15), default='ativa')
   
   veiculo_id: Mapped[int] = mapped_column(ForeignKey('veiculo.id'), nullable=True)
-  veiculo: Mapped['Veiculo'] = relationship(back_populates='viagem')
+  veiculo: Mapped['Veiculo'] = relationship(
+    back_populates='viagens'
+  )
 
-  coordenadas: Mapped[list['CoordenadaViagem']] = relationship()
+  coordenadas: Mapped[list['CoordenadaViagem']] = relationship(
+    back_populates='viagem'
+  )
+
+  trajeto_id: Mapped[int] = mapped_column(
+    ForeignKey('trajeto.id'),
+    nullable=False
+  )
+
+  trajeto: Mapped['Trajeto'] = relationship(back_populates='viagens')
   
   def to_dict(self, incluir_coordenadas):
     data = {

@@ -11,40 +11,32 @@ coordenada_viagem_bp = Blueprint('view_coordenada_viagem', __name__)
 
 @coordenada_viagem_bp.route('/create', methods=['POST'])
 @swag_from("../docs/coordenada_viagem/create.yml")
-def cerate_coordenada_viagem():
-  """
-  Rota para cadastrar uma coordenada de viagem
-  """
-
-  data = request.get_json() # pega todos os dados passados pelo body
-
-  latitude = data.get('latitude') 
-  longitude = data.get('longitude') 
-  criado_em = data.get('criado_em')
+def create_coordenada_viagem():
+  data = request.get_json()
+  latitude = data.get('latitude')
+  longitude = data.get('longitude')
   mac = data.get('mac')
+  
+  try:
+    criado_em = datetime.strptime(data.get('criado_em'), "%Y-%m-%d %H:%M:%S")
+  except (ValueError, TypeError):
+    return jsonify({'status': 'error', 'message': 'Formato de data inválido.'}), 400
 
-  criado_em = datetime.strptime(criado_em, "%Y-%m-%d %H:%M:%S")
   try:
     veiculo = Veiculo.query.filter_by(mac_embarcado=mac).first()
     if not veiculo:
-      return jsonify({
-        'status': 'error',
-        'message': 'Veículo não encontrado para esse MAC.'
-      }), 404
-    
-    viagem = Viagem.query.filter_by(veiculo_id=veiculo.id, status="ativa").first()
-    if not viagem:
-      return jsonify({
-        'status': 'error',
-        'message': 'Viagem não encontrada para esse MAC.'
-      }), 404
-  except Exception as e:
-    return jsonify({
-      'status':'error',
-      'message':f'{str(e)}'
-    }), 500
+      return jsonify({'status': 'error', 'message': 'Veículo não encontrado para esse MAC.'}), 404
 
-  try:
+    viagem = obter_ou_criar_viagem_ativa(veiculo, criado_em)
+    
+    if not viagem:
+      # Faz commit caso o service tenha encerrado uma viagem antiga que estava pendente
+      db.session.commit()
+      return jsonify({
+        'status': 'ignored',
+        'message': 'Veículo fora do horário de trajeto programado.'
+      }), 200
+
     coordenada_viagem = CoordenadaViagem(
       latitude=latitude,
       longitude=longitude,
@@ -54,21 +46,17 @@ def cerate_coordenada_viagem():
     )
     
     veiculo.status = "ativo"
-
     db.session.add(coordenada_viagem)
-    db.session.add(veiculo)
     db.session.commit()
-      
+
+    return jsonify({
+      "status": "created",
+      "viagem_id": viagem.id
+    }), 201
+
   except Exception as e:
     db.session.rollback()
-    return jsonify({
-      'status':'error',
-      'message':f'{str(e)}'
-    }), 500
-  
-  return jsonify({
-    "status": "created"
-  }), 201
+    return jsonify({'status': 'error', 'message': str(e)}), 500
   
 @coordenada_viagem_bp.route('/get-all', methods=['GET'])
 @swag_from("../docs/coordenada_viagem/list.yml")
