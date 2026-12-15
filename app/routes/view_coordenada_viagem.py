@@ -1,11 +1,12 @@
 from sqlalchemy import null
 from config import db
-from datetime import datetime
+from datetime import datetime, timedelta
 from flask import Blueprint, request, jsonify, render_template
 from models.coordenada_viagem import CoordenadaViagem
 from models.veiculo import Veiculo
 from models.viagem import Viagem
 from flasgger import swag_from
+from services.viagem_service import obter_ou_criar_viagem_ativa
 
 coordenada_viagem_bp = Blueprint('view_coordenada_viagem', __name__)
 
@@ -18,7 +19,7 @@ def create_coordenada_viagem():
   mac = data.get('mac')
   
   try:
-    criado_em = datetime.strptime(data.get('criado_em'), "%Y-%m-%d %H:%M:%S")
+    criado_em = datetime.strptime(data.get('criado_em'), "%Y-%m-%d %H:%M:%S") - timedelta(hours=3)
   except (ValueError, TypeError):
     return jsonify({'status': 'error', 'message': 'Formato de data inválido.'}), 400
 
