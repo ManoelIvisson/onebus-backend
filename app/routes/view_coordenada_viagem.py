@@ -19,7 +19,7 @@ def create_coordenada_viagem():
   mac = data.get('mac')
   
   try:
-    criado_em = datetime.strptime(data.get('criado_em'), "%Y-%m-%d %H:%M:%S")
+    criado_em = datetime.strptime(data.get('criado_em'), "%Y-%m-%d %H:%M:%S") - timedelta(hours=3)
   except (ValueError, TypeError):
     return jsonify({'status': 'error', 'message': 'Formato de data inválido.'}), 400
 

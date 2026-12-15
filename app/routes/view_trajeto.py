@@ -37,6 +37,10 @@ def create_trajeto():
             pontos=pontos
         )
 
+        veiculos_ids = data.get('veiculos_ids', [])
+        if veiculos_ids:
+            trajeto.veiculos = Veiculo.query.filter(Veiculo.id.in_(veiculos_ids)).all()
+
         db.session.add(trajeto)
         db.session.commit()
 
@@ -75,7 +79,16 @@ def get_trajetos():
                         "e_destino": ponto.e_destino
                     }
                     for ponto in trajeto.pontos
-                ]
+                ],
+                "dias_semana": trajeto.dias_semana,
+                "veiculos": [
+                    {
+                        "id": v.id,
+                        "placa": v.placa,
+                        "modelo": v.modelo
+                    }
+                    for v in trajeto.veiculos
+                ],
             })
 
         return jsonify({
