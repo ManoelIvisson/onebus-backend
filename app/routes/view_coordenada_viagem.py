@@ -29,6 +29,14 @@ def create_coordenada_viagem():
       return jsonify({'status': 'error', 'message': 'Veículo não encontrado para esse MAC.'}), 404
 
     viagem = obter_ou_criar_viagem_ativa(veiculo, criado_em)
+
+    print("=== DEBUG GPS ===", {
+        "mac": mac,
+        "recebido": data.get("criado_em"),
+        "ajustado": str(criado_em),
+        "dia_semana": criado_em.weekday(),
+        "trajetos": [(t.id, str(t.horario_inicio), str(t.horario_final)) for t in veiculo.trajetos]
+    }, flush=True)
     
     if not viagem:
       # Faz commit caso o service tenha encerrado uma viagem antiga que estava pendente
