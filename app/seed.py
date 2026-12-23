@@ -7,6 +7,7 @@ from models.veiculo import Veiculo
 
 def run_seed():
     with app.app_context():
+        db.create_all()
         # 1. Administrador padrão
         cpf_admin = "00000000000"
         admin = Administrador.query.filter_by(cpf=cpf_admin).first()
