@@ -16,4 +16,14 @@ class Motorista(Usuario):
   veiculos: Mapped[list['Veiculo']] = relationship(
     secondary=motorista_veiculo, back_populates="motoristas"
   )
+
+  def to_dict(self):
+        return {
+            "id": self.id,
+            "cpf": self.cpf,
+            "nome_completo": self.nome_completo,
+            "cnh": self.cnh,
+            "status": self.status,
+            "role": "motorista"
+        }
   

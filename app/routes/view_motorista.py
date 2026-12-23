@@ -17,7 +17,6 @@ def cerate_motorista():
   cpf= data.get('cpf') 
   nome = data.get('nome_completo') 
   senha = data.get('senha') 
-  role = "motorista"
   veiculo_id = data.get('veiculo_id')
 
   try:
@@ -41,7 +40,6 @@ def cerate_motorista():
       cpf=cpf,
       nome_completo=nome,
       senha=senha,
-      role=role,
     )
 
     if veiculo_id:
@@ -103,7 +101,6 @@ def get_motoristas():
       "nome_completo": motorista.nome_completo,
       "cpf": motorista.cpf,
       "senha": motorista.senha,
-      "role": motorista.role,
       "veiculos": veiculos_serializados,
       "cnh": motorista.cnh,
       "status": motorista.status

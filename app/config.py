@@ -6,9 +6,13 @@ from flask_cors import CORS
 from flask_migrate import Migrate
 from flasgger import Swagger
 from dotenv import load_dotenv
+from flask_jwt_extended import JWTManager
+from datetime import timedelta
 
 app = Flask(__name__)
 CORS(app)
+
+jwt = JWTManager()
 
 # Cria a pasta 'database' se não existir
 db_folder = os.path.join(app.root_path, 'database')
@@ -25,6 +29,11 @@ class Base(DeclarativeBase):
 
 db = SQLAlchemy(app, model_class=Base)
 migrate = Migrate(app, db)
+
+app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY", "chave-super-secreta-dev")
+app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(hours=8)
+
+jwt.init_app(app)
 
 load_dotenv()
 

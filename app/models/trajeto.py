@@ -2,8 +2,9 @@ from config import db
 from typing import TYPE_CHECKING
 import datetime
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import String
+from sqlalchemy import String, ForeignKey
 from models.trajeto_veiculo import trajeto_veiculo
+from typing import Optional
 
 if TYPE_CHECKING:
   from models.ponto_trajeto import PontoTrajeto
@@ -27,4 +28,12 @@ class Trajeto(db.Model):
   veiculos: Mapped[list['Veiculo']] = relationship(
     secondary=trajeto_veiculo,
     back_populates='trajetos'
+  )
+
+  administrador_id: Mapped[Optional[int]] = mapped_column(
+    ForeignKey("administrador.id"), nullable=True
+  )
+
+  administrador: Mapped[Optional["Administrador"]] = relationship(
+    "Administrador", back_populates="trajetos"
   )
